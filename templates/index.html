@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediBERT</title>
+    <link rel="stylesheet" href="static/styles.css">
+</head>
+<body>
+    <header>
+        <div class="about">
+        <h1>MediBERT</h1>
+    <h2>Welcome to MediBERT</h2>
+    <p>MediBERT is an AI-powered tool that processes medical documents and answers your queries.</p>
+    </div>
+    </header>
+    <main>
+    <div class="upload">  
+    <label for="pdfUpload">Upload Medical PDF:</label>
+    <input type="file" id="pdfUpload" accept="application/pdf">
+    <button onclick="extractText()">Upload & Process</button>
+    <p id="uploadMessage" class="message"></p>
+    <h3>How to Use</h3>
+    <p></p>
+        <p>Upload a medical PDF document and ask a question about the document. MediBERT will process the document and provide an answer to your question.</p>
+    
+    </div>
+</main>
+    <footer>
+        <div class="creators">
+        
+        <h3>About</h3>
+        <p id="about">MediBERT aims to bridge the gap between complex medical information and everyday users. Whether you're a researcher, student, or healthcare professional, MediBERT provides quick and reliable answers to medical queries.</p>
+    </div>
+</footer>
+    
+    <script src="static/script.js"></script>
+</body>
+</html>

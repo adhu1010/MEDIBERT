@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediBERT - QA</title>
+    <link rel="stylesheet" href="static/styleqa.css">
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="chat-box" id="chatBox">
+            <div class="message bot-message">🤖 MediBERT:Hello! Ask me anything about your medical text.</div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="userQuestion" placeholder="Enter your medical question...">
+            <button onclick="getAnswer()">Ask</button>
+            <p id="responseArea" class="message"></p>
+        </div>
+    </div>
+    <script>
+        document.getElementById("userQuestion").addEventListener("keyup", function(event) {
+            if (event.keyCode === 13) {
+                event.preventDefault();
+                document.getElementById("responseArea").innerHTML = "";
+                getAnswer();
+            }
+        });
+    </script>
+    <script src="static/scriptqa.js"></script>
+</body>
+</html>

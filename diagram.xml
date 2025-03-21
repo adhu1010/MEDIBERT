@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile>
+  <diagram id="MediBERT_Architecture" name="MediBERT Architecture">
+    <mxGraphModel dx="1005" dy="561" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Model Fine-Tuning Section -->
+        <mxCell id="fine_tuning" value="Model Fine-Tuning" style="rounded=1;fillColor=#D6EAF8;strokeColor=#1F618D;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="50" y="50" width="180" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="pretrained_model" value="BERT" style="rounded=1;fillColor=#AED6F1;strokeColor=#1F618D;" vertex="1" parent="1">
+          <mxGeometry x="100" y="100" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="qa_dataset" value="Medical QA Dataset (Med-corp)" style="rounded=1;fillColor=#AED6F1;strokeColor=#1F618D;" vertex="1" parent="1">
+          <mxGeometry x="100" y="150" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="fine_tune" value="Fine-tuning on Medical QA" style="rounded=1;fillColor=#AED6F1;strokeColor=#1F618D;" vertex="1" parent="1">
+          <mxGeometry x="100" y="200" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="save_model" value="Save Fine-Tuned Model (.bin/.pt)" style="rounded=1;fillColor=#AED6F1;strokeColor=#1F618D;" vertex="1" parent="1">
+          <mxGeometry x="100" y="250" width="200" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Model Deployment -->
+        <mxCell id="deployment" value="Model Deployment (Flask/FastAPI)" style="rounded=1;fillColor=#D5F5E3;strokeColor=#239B56;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="400" y="50" width="220" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="load_model" value="Load Fine-Tuned Model" style="rounded=1;fillColor=#ABEBC6;strokeColor=#239B56;" vertex="1" parent="1">
+          <mxGeometry x="450" y="100" width="180" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="flask_api" value="Develop Flask API Endpoints" style="rounded=1;fillColor=#ABEBC6;strokeColor=#239B56;" vertex="1" parent="1">
+          <mxGeometry x="450" y="150" width="180" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- User Interaction -->
+        <mxCell id="frontend" value="User Interaction (Frontend)" style="rounded=1;fillColor=#FCF3CF;strokeColor=#D68910;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="750" y="50" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="file_upload" value="File Upload (PDF)" style="rounded=1;fillColor=#F9E79F;strokeColor=#D68910;" vertex="1" parent="1">
+          <mxGeometry x="800" y="100" width="180" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="qa_section" value="QA Interface (User Inputs Question)" style="rounded=1;fillColor=#F9E79F;strokeColor=#D68910;" vertex="1" parent="1">
+          <mxGeometry x="800" y="150" width="180" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Inference Pipeline -->
+        <mxCell id="inference" value="Inference Pipeline (QA Process)" style="rounded=1;fillColor=#E6B0AA;strokeColor=#922B21;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="50" width="250" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tokenize" value="Tokenize (Question + PDF Text)" style="rounded=1;fillColor=#F5B7B1;strokeColor=#922B21;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="100" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="run_model" value="Run through BERT Model" style="rounded=1;fillColor=#F5B7B1;strokeColor=#922B21;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="150" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="extract_answer" value="Extract Answer Span" style="rounded=1;fillColor=#F5B7B1;strokeColor=#922B21;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="200" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="display" value="Display Answer" style="rounded=1;fillColor=#F5B7B1;strokeColor=#922B21;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="250" width="250" height="40" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
