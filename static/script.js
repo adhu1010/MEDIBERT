@@ -11,7 +11,7 @@ async function extractText() {
     formData.append("file", fileInput.files[0]);
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/upload-pdf/", {
+        const response = await fetch("/upload-pdf/", {
             method: "POST",
             body: formData
         });

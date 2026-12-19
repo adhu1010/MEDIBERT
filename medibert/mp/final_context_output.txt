@@ -1,0 +1,21 @@
+Context generated from document analysis and dataset lookup:
+
+No specific diseases were identified in the source document.
+
+--- Other Entities Identified in Document ---
+- Age: 56-year-old
+- Sex: male
+- Clinical Event: presents
+- Detailed Description: 8, biannual, chronic, low-, progressive, small, spider- like, unintentional, vessels
+- Sign Symptom: 0.97691125, anemia, ascites, bleeding, bloating, blood, edema, fatigue, fluid accumulation, fluid retention, jaundice, loss of appetite, nausea, nodular, shrunken, splenomegaly, swelling, thrombocytopenia, varices, weight loss, yellowing
+- Biological Structure: 0.9623101, abdomen, abdominal, esophageal, feet, legs, liver, peripheral, skin, variceal
+- Duration: 0.61678255, 15 years, over the past few months
+- Therapeutic Procedure: 0.31437865, Dietary modifications, alcohol, alcohol consumption, lifestyle modifications, liver transplantation, protein, sodium diet
+- History: 0.34851727, 6–, consumption, day, drinks
+- Dosage: 0.16481914, per
+- Disease Disorder: 0.5947446, HCC, Hypertension, SBP, Type 2 Diabetes, hepatic encephalopathy, hepatocellular carcinoma, liver cirrhosis, liver failure, liver fibrosis, liver function, spider angiomas, spontaneous bacterial peritonitis, viral hepatitis
+- Diagnostic Procedure: 0.96745276, AFP, AFP), ALT, ALT/AST, AST, FibroScan, INR, Imaging studies, LFTs, Liver function tests, WBC, albumin, alpha- fetoprotein, complete blood count (CBC), endoscopic screening, hepatitis panel, laboratory tests, liver function tests, platelets, total bilirubin, ultrasound
+- Lab Value: 0.7120476, greater than, high, impaired, low, mildly elevated, normal, normal range, prolonged, slightly low, within
+- Severity: 0.78431106, advanced, mild, severe
+- Medication: 0.66501284, Medications, Vitamin supplements, beta-blockers, diuretics, folic acid, furosemide, lactulose, nadolol, propranolol, rifaximin, spironolactone, thiamine, vitamin D
+- Date: 0.29373014, three months

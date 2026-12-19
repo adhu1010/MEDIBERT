@@ -1,0 +1,18 @@
+# Exclude local archive (contains old unedited files/keys) and report PDF
+medibert.zip
+MEDIBERT F.pdf
+
+# Python / virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Generated training outputs
+clinicalbert-qa-final/
+clinicalbert-qa-results/
+evaluation_results.json
+logs/
+
+# Environment files
+.env
