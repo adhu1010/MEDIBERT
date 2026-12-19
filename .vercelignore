@@ -1,0 +1,13 @@
+# Exclude training datasets, notebooks, and local-only files from Vercel bundle
+medibert/
+medibert.zip
+MEDIBERT F.pdf
+train.py
+diagram.xml
+text.txt
+.venv/
+venv/
+__pycache__/
+clinicalbert-qa-results/
+evaluation_results.json
+logs/
