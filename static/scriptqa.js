@@ -31,13 +31,15 @@ async function getAnswer() {
 
     appendMessage(chatArea, "user-message", `🧑‍⚕️ You: ${question}`);
 
+    const context = sessionStorage.getItem("medibert_context") || "";
+
     try {
         const response = await fetch("/ask-question/", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify({ question: question }),
+            body: JSON.stringify({ question: question, context: context }),
         });
 
         const data = await response.json();

@@ -20,6 +20,9 @@ async function extractText() {
         uploadMessage.innerText = data.message;
 
         if (data.status === "success") {
+            if (data.text) {
+                sessionStorage.setItem("medibert_context", data.text);
+            }
             // Redirect to the QA page after successful upload
             window.location.href = "/qa";
         }

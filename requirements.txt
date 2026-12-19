@@ -1,8 +1,5 @@
---extra-index-url https://download.pytorch.org/whl/cpu
-
-# Runtime dependencies for app.py (CPU-only PyTorch avoids ~4.5 GB CUDA wheels)
+# Lightweight runtime dependencies for Vercel (no torch/transformers bundled)
 Flask>=3.0.0
 flask-cors>=5.0.0
-torch==2.6.0+cpu
-transformers>=4.46.0
 PyPDF2>=3.0.0
+huggingface_hub>=0.29.0
