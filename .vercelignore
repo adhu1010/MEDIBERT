@@ -1,7 +1,8 @@
-# Exclude training datasets, notebooks, and local-only files from Vercel bundle
+# Exclude training datasets, notebooks, Space API, and local-only files from Vercel bundle
 medibert/
 medibert.zip
 MEDIBERT F.pdf
+space/
 train.py
 diagram.xml
 text.txt

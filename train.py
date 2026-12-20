@@ -262,6 +262,12 @@ def main():
     parser.add_argument("--stride", type=int, default=128)
     parser.add_argument("--max-samples", type=int, default=0, help="Limit samples per split (0 = use all).")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--push-to-hub",
+        type=str,
+        default="",
+        help="Optional Hugging Face repo ID to upload the trained model (e.g. 'adhu1010/clinicalbert-qa-final').",
+    )
     args = parser.parse_args()
 
     if args.medquad_csv:
@@ -342,6 +348,14 @@ def main():
     trainer.save_model(args.output_dir)
     tokenizer.save_pretrained(args.output_dir)
     print(f"Saved fine-tuned model and tokenizer to '{args.output_dir}'.")
+
+    if args.push_to_hub:
+        repo_id = args.push_to_hub.strip()
+        hf_token = os.environ.get("HF_TOKEN") or None
+        print(f"Pushing model and tokenizer to Hugging Face Hub: {repo_id}")
+        trainer.model.push_to_hub(repo_id, token=hf_token)
+        tokenizer.push_to_hub(repo_id, token=hf_token)
+        print(f"Upload complete: https://huggingface.co/{repo_id}")
 
 
 if __name__ == "__main__":

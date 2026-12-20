@@ -1,4 +1,7 @@
+import json
 import os
+import urllib.error
+import urllib.request
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from huggingface_hub import InferenceClient
@@ -8,8 +11,12 @@ import PyPDF2
 app = Flask(__name__)
 CORS(app)  # Allow frontend to talk to Flask
 
-# Hosted extractive QA model on Hugging Face Inference Providers
-# (Override via HF_MODEL env var; requires HF_TOKEN env var.)
+# Primary backend (recommended): your own Hugging Face Space Docker API URL
+# e.g. QA_API_URL=https://adhu1010-medibert-qa.hf.space
+QA_API_URL = os.environ.get("QA_API_URL", "").strip().rstrip("/")
+SPACE_API_KEY = os.environ.get("SPACE_API_KEY", "").strip()
+
+# Fallback backend: Hugging Face Inference Providers (used when QA_API_URL is unset)
 HF_MODEL = os.environ.get("HF_MODEL", "deepset/roberta-base-squad2").strip()
 HF_PROVIDER = os.environ.get("HF_PROVIDER", "hf-inference").strip()
 MAX_CHUNKS = 6
@@ -60,8 +67,43 @@ def extract_field(result, key, default=None):
     return getattr(result, key, default)
 
 
+def call_space_api(question, context):
+    """Forward QA request to a custom Hugging Face Space endpoint (QA_API_URL)."""
+    endpoint = QA_API_URL if QA_API_URL.endswith("/ask") else f"{QA_API_URL}/ask"
+    headers = {"Content-Type": "application/json"}
+    if SPACE_API_KEY:
+        headers["Authorization"] = f"Bearer {SPACE_API_KEY}"
+
+    payload = json.dumps({"question": question, "context": context}).encode("utf-8")
+    req = urllib.request.Request(endpoint, data=payload, headers=headers, method="POST")
+
+    try:
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode("utf-8", errors="ignore")
+        try:
+            err_msg = json.loads(raw).get("message")
+        except Exception:
+            err_msg = None
+        if e.code == 401:
+            raise RuntimeError("Unauthorized by QA_API_URL. Check SPACE_API_KEY.") from e
+        raise RuntimeError(err_msg or f"QA Space returned HTTP {e.code}.") from e
+    except urllib.error.URLError as e:
+        raise RuntimeError(
+            "Could not reach QA_API_URL (the Space may be waking up—try again shortly)."
+        ) from e
+
+    if body.get("status") != "success":
+        raise RuntimeError(body.get("message") or "QA Space returned an error.")
+    return (body.get("answer") or "").strip()
+
+
 def find_best_answer(question, context):
-    """Query Hugging Face Inference API across chunks and return the highest-scoring span."""
+    """Use custom HF Space API when QA_API_URL is set, otherwise HF Inference Providers."""
+    if QA_API_URL:
+        return call_space_api(question, context)
+
     client = get_inference_client()
     chunks = chunk_text(context)
 
