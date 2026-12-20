@@ -181,16 +181,21 @@ def make_preprocess_fn(tokenizer, max_length=384, stride=128):
         offset_mapping = inputs.pop("offset_mapping")
         sample_map = inputs.pop("overflow_to_sample_mapping")
         answers = examples["answers"]
+        has_token_type_ids = "token_type_ids" in inputs
 
-        start_positions = []
-        end_positions = []
+        result = {
+            "input_ids": [],
+            "attention_mask": [],
+            "start_positions": [],
+            "end_positions": [],
+        }
+        if has_token_type_ids:
+            result["token_type_ids"] = []
 
         for i, offsets in enumerate(offset_mapping):
             sample_idx = sample_map[i]
             answer = answers[sample_idx]
             if not answer["answer_start"]:
-                start_positions.append(0)
-                end_positions.append(0)
                 continue
 
             start_char = answer["answer_start"][0]
@@ -205,28 +210,37 @@ def make_preprocess_fn(tokenizer, max_length=384, stride=128):
             while context_end >= 0 and sequence_ids[context_end] != 1:
                 context_end -= 1
 
+            # Skip windows that do not contain the full answer span (avoids ~90% empty [CLS] windows
+            # and cuts training time by ~10x, matching original medibert/mp/preprocess_squad.py)
             if (
                 context_start >= len(sequence_ids)
                 or context_end < context_start
                 or offsets[context_start][0] > start_char
                 or offsets[context_end][1] < end_char
             ):
-                start_positions.append(0)
-                end_positions.append(0)
-            else:
-                idx = context_start
-                while idx <= context_end and offsets[idx][0] <= start_char:
-                    idx += 1
-                start_positions.append(idx - 1)
+                continue
 
-                idx = context_end
-                while idx >= context_start and offsets[idx][1] >= end_char:
-                    idx -= 1
-                end_positions.append(idx + 1)
+            idx = context_start
+            while idx <= context_end and offsets[idx][0] <= start_char:
+                idx += 1
+            start_pos = idx - 1
 
-        inputs["start_positions"] = start_positions
-        inputs["end_positions"] = end_positions
-        return inputs
+            idx = context_end
+            while idx >= context_start and offsets[idx][1] >= end_char:
+                idx -= 1
+            end_pos = idx + 1
+
+            if start_pos > end_pos:
+                continue
+
+            result["input_ids"].append(inputs["input_ids"][i])
+            result["attention_mask"].append(inputs["attention_mask"][i])
+            if has_token_type_ids:
+                result["token_type_ids"].append(inputs["token_type_ids"][i])
+            result["start_positions"].append(start_pos)
+            result["end_positions"].append(end_pos)
+
+        return result
 
     return preprocess_training_examples
 
