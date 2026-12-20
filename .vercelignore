@@ -4,6 +4,7 @@ medibert.zip
 MEDIBERT F.pdf
 space/
 train.py
+train_medibert_colab.ipynb
 diagram.xml
 text.txt
 .venv/
