@@ -67,36 +67,58 @@ def extract_field(result, key, default=None):
     return getattr(result, key, default)
 
 
-def call_space_api(question, context):
-    """Forward QA request to a custom Hugging Face Space endpoint (QA_API_URL)."""
-    endpoint = QA_API_URL if QA_API_URL.endswith("/ask") else f"{QA_API_URL}/ask"
-    headers = {"Content-Type": "application/json"}
-    if SPACE_API_KEY:
-        headers["Authorization"] = f"Bearer {SPACE_API_KEY}"
+def parse_gradio_sse(lines):
+    """Extract the final answer from a Gradio /gradio_api/call/* SSE stream."""
+    event = None
+    for raw_line in lines:
+        line = raw_line.decode("utf-8", errors="replace").strip() if isinstance(raw_line, bytes) else raw_line.strip()
+        if line.startswith("event:"):
+            event = line[len("event:") :].strip()
+        elif line.startswith("data:"):
+            payload_str = line[len("data:") :].strip()
+            if event == "complete":
+                data = json.loads(payload_str)
+                if isinstance(data, list) and data:
+                    return str(data[0]).strip()
+                return ""
+            if event == "error":
+                raise RuntimeError(f"QA Space error: {payload_str}")
+    raise RuntimeError("Did not receive a complete response from QA Space.")
 
-    payload = json.dumps({"question": question, "context": context}).encode("utf-8")
-    req = urllib.request.Request(endpoint, data=payload, headers=headers, method="POST")
+
+def call_space_api(question, context):
+    """Forward QA request to a free Gradio Hugging Face Space (QA_API_URL)."""
+    base_url = QA_API_URL.rstrip("/")
+    call_url = f"{base_url}/gradio_api/call/ask"
+    headers = {"Content-Type": "application/json"}
+    bearer = SPACE_API_KEY or os.environ.get("HF_TOKEN", "").strip()
+    if bearer:
+        headers["Authorization"] = f"Bearer {bearer}"
+
+    payload = json.dumps({"data": [question, context]}).encode("utf-8")
+    req = urllib.request.Request(call_url, data=payload, headers=headers, method="POST")
 
     try:
         with urllib.request.urlopen(req, timeout=90) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
+            job = json.loads(resp.read().decode("utf-8"))
+        event_id = job.get("event_id")
+        if not event_id:
+            raise RuntimeError("QA Space did not return an event_id.")
+
+        result_headers = {"Authorization": headers["Authorization"]} if "Authorization" in headers else {}
+        result_req = urllib.request.Request(
+            f"{call_url}/{event_id}", headers=result_headers, method="GET"
+        )
+        with urllib.request.urlopen(result_req, timeout=90) as resp:
+            return parse_gradio_sse(resp)
     except urllib.error.HTTPError as e:
-        raw = e.read().decode("utf-8", errors="ignore")
-        try:
-            err_msg = json.loads(raw).get("message")
-        except Exception:
-            err_msg = None
         if e.code == 401:
-            raise RuntimeError("Unauthorized by QA_API_URL. Check SPACE_API_KEY.") from e
-        raise RuntimeError(err_msg or f"QA Space returned HTTP {e.code}.") from e
+            raise RuntimeError("Unauthorized by QA_API_URL. Check SPACE_API_KEY / HF_TOKEN.") from e
+        raise RuntimeError(f"QA Space returned HTTP {e.code}.") from e
     except urllib.error.URLError as e:
         raise RuntimeError(
             "Could not reach QA_API_URL (the Space may be waking up—try again shortly)."
         ) from e
-
-    if body.get("status") != "success":
-        raise RuntimeError(body.get("message") or "QA Space returned an error.")
-    return (body.get("answer") or "").strip()
 
 
 def find_best_answer(question, context):

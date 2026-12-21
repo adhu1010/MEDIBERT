@@ -3,27 +3,19 @@ title: MediBERT QA API
 emoji: 🏥
 colorFrom: blue
 colorTo: green
-sdk: docker
-app_port: 7860
+sdk: gradio
+app_file: app.py
 ---
 
-# MediBERT QA API (Hugging Face Space)
+# MediBERT QA API (Free Gradio Space)
 
-Lightweight Docker API hosting your fine-tuned ClinicalBERT / BioBERT extractive QA model on a free Hugging Face CPU Space.
+Hosts **`Adhu46/clinicalbert-qa-final`** on a free Hugging Face **Gradio** Space and exposes the `/gradio_api/call/ask` API endpoint for your Vercel app.
 
 ## Setup
 
-1. Create a new Space on Hugging Face with **SDK: Docker** (Public, CPU basic - free).
-2. Upload the contents of this `space/` folder (`Dockerfile`, `requirements.txt`, `app.py`, `README.md`).
-3. *(Optional)* In **Space Settings → Variables and secrets**:
-   - `MODEL_ID`: defaults to `Adhu46/clinicalbert-qa-final`. Override with any Hugging Face extractive QA model repo.
-   - `SPACE_API_KEY`: optional secret token required as `Authorization: Bearer <SPACE_API_KEY>`.
+1. Create a new Space on Hugging Face with **SDK: Gradio** (Blank, Public, free CPU).
+2. Upload the 3 files from this `space/` folder (`app.py`, `requirements.txt`, `README.md`).
+3. *(Optional)* Set `MODEL_ID` in **Space Settings → Variables and secrets** to swap models later (defaults to `Adhu46/clinicalbert-qa-final`).
 4. In **Vercel Project Settings → Environment Variables**, set:
-   - `QA_API_URL`: `https://<your-username>-<your-space-name>.hf.space`
-   - `SPACE_API_KEY`: *(only if you set it on the Space)*
+   - `QA_API_URL` = `https://adhu46-<your-space-name>.hf.space`
 5. Redeploy on Vercel.
-
-## Endpoints
-
-- `GET /` — health check (`{"status": "ok", "model": "..."}`)
-- `POST /ask` — body: `{"question": "...", "context": "..."}` → `{"status": "success", "answer": "..."}`

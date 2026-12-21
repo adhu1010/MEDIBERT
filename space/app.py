@@ -1,14 +1,9 @@
 import os
-from flask import Flask, request, jsonify
+import gradio as gr
 import torch
 from transformers import AutoModelForQuestionAnswering, AutoTokenizer
 
-app = Flask(__name__)
-
-# Set MODEL_ID in Space Settings -> Variables & secrets to your own HF model repo
-# once trained (e.g. "adhu1010/clinicalbert-qa-final").
 MODEL_ID = os.environ.get("MODEL_ID", "Adhu46/clinicalbert-qa-final").strip()
-SPACE_API_KEY = os.environ.get("SPACE_API_KEY", "").strip()
 
 print(f"Loading QA model from: {MODEL_ID}")
 tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
@@ -79,39 +74,28 @@ def find_best_answer(question, context, max_length=512, stride=128, max_answer_l
     return tokenizer.decode(best_span_ids, skip_special_tokens=True).strip()
 
 
-@app.route("/", methods=["GET"])
-def health():
-    return jsonify({"status": "ok", "model": MODEL_ID})
-
-
-@app.route("/ask", methods=["POST"])
-def ask():
-    if SPACE_API_KEY:
-        auth = request.headers.get("Authorization", "")
-        if auth != f"Bearer {SPACE_API_KEY}":
-            return jsonify({"status": "error", "message": "Unauthorized"}), 401
-
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({"status": "error", "message": "Invalid JSON payload."}), 400
-
-    question = str(data.get("question", "")).strip()
-    context = str(data.get("context", "")).strip()
-
+def ask_qa(question, context):
+    question = (question or "").strip()
+    context = (context or "").strip()
     if not question:
-        return jsonify({"status": "error", "message": "No question provided."}), 400
+        return "Please provide a question."
     if not context:
-        return jsonify({"status": "error", "message": "No context provided."}), 400
+        return "Please provide medical text context."
+    answer = find_best_answer(question, context)
+    return answer or "Could not find an answer in the document."
 
-    try:
-        answer = find_best_answer(question, context)
-        if not answer:
-            return jsonify({"status": "success", "answer": "Could not find an answer in the document."})
-        return jsonify({"status": "success", "answer": answer})
-    except Exception as e:
-        print(f"Inference error: {e}")
-        return jsonify({"status": "error", "message": "Inference failed."}), 500
 
+demo = gr.Interface(
+    fn=ask_qa,
+    inputs=[
+        gr.Textbox(label="Question", placeholder="What was the patient diagnosed with?"),
+        gr.Textbox(label="Medical Context", lines=10, placeholder="Paste medical document text here..."),
+    ],
+    outputs=gr.Textbox(label="Answer"),
+    title="MediBERT QA API",
+    description=f"Extractive clinical QA powered by `{MODEL_ID}`.",
+    api_name="ask",
+)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=7860)
+    demo.launch()
