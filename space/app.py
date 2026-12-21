@@ -7,7 +7,7 @@ app = Flask(__name__)
 
 # Set MODEL_ID in Space Settings -> Variables & secrets to your own HF model repo
 # once trained (e.g. "adhu1010/clinicalbert-qa-final").
-MODEL_ID = os.environ.get("MODEL_ID", "jon-t/Bio_ClinicalBERT_QA").strip()
+MODEL_ID = os.environ.get("MODEL_ID", "Adhu46/clinicalbert-qa-final").strip()
 SPACE_API_KEY = os.environ.get("SPACE_API_KEY", "").strip()
 
 print(f"Loading QA model from: {MODEL_ID}")

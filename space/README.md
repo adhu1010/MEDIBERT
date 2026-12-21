@@ -16,7 +16,7 @@ Lightweight Docker API hosting your fine-tuned ClinicalBERT / BioBERT extractive
 1. Create a new Space on Hugging Face with **SDK: Docker** (Public, CPU basic - free).
 2. Upload the contents of this `space/` folder (`Dockerfile`, `requirements.txt`, `app.py`, `README.md`).
 3. *(Optional)* In **Space Settings → Variables and secrets**:
-   - `MODEL_ID`: defaults to `jon-t/Bio_ClinicalBERT_QA`. Replace with your own HF model repo once trained (e.g. `adhu1010/clinicalbert-qa-final`).
+   - `MODEL_ID`: defaults to `Adhu46/clinicalbert-qa-final`. Override with any Hugging Face extractive QA model repo.
    - `SPACE_API_KEY`: optional secret token required as `Authorization: Bearer <SPACE_API_KEY>`.
 4. In **Vercel Project Settings → Environment Variables**, set:
    - `QA_API_URL`: `https://<your-username>-<your-space-name>.hf.space`
