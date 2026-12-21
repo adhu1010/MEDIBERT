@@ -10,6 +10,7 @@ __pycache__/
 
 # Generated training outputs
 clinicalbert-qa-final/
+clinicalbert-qa-final.zip
 clinicalbert-qa-results/
 evaluation_results.json
 logs/

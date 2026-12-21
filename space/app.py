@@ -30,6 +30,8 @@ def find_best_answer(question, context, max_length=512, stride=128, max_answer_l
         padding="max_length",
     )
     inputs.pop("overflow_to_sample_mapping", None)
+    if getattr(model.config, "model_type", "") == "distilbert":
+        inputs.pop("token_type_ids", None)
     model_inputs = {k: v for k, v in inputs.items() if isinstance(v, torch.Tensor)}
 
     best_score = float("-inf")
